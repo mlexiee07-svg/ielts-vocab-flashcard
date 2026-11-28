@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雅思词汇听写卡</title>
+<style>
+  :root{
+    --bg:#f7f5f0; --surface:#ffffff; --surface-2:#fbfaf7;
+    --ink:#2b2a27; --ink-2:#6b6860; --ink-3:#a8a49a;
+    --line:#e8e4da;
+    --accent:#d97745; --accent-soft:#fdf0e7;
+    --green:#3f8f6b; --green-soft:#e9f5ee;
+    --red:#c75c52; --red-soft:#fbeceb;
+    --blue:#4a7fb5; --blue-soft:#eaf1f8;
+    --shadow:0 10px 34px rgba(60,52,40,.10),0 2px 8px rgba(60,52,40,.05);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:28px 20px 60px}
+
+  /* ---------- header ---------- */
+  header{text-align:center;margin-bottom:26px}
+  .eyebrow{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700;margin-bottom:8px}
+  h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
+  .sub{color:var(--ink-2);font-size:14px;margin-top:8px}
+
+  /* ---------- mode tabs ---------- */
+  .tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+  .tab{
+    background:var(--surface);border:1.5px solid var(--line);border-radius:999px;
+    padding:10px 18px;font-size:14px;font-weight:600;color:var(--ink-2);
+    cursor:pointer;transition:.18s;font-family:inherit;
+  }
+  .tab:hover{border-color:var(--accent);color:var(--accent)}
+  .tab.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(217,119,69,.28)}
+
+  /* ---------- stat bar ---------- */
+  .statbar{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .progress{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#e9a06f);border-radius:99px;transition:width .35s}
+  .count{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .score{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .score b{color:var(--green);font-size:15px}
+
+  /* ---------- card ---------- */
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);min-height:340px;padding:38px 34px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;
+  }
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),#e9a06f)}
+  .hint{font-size:12px;color:var(--ink-3);letter-spacing:.12em;font-weight:700;margin-bottom:20px;text-transform:uppercase}
+  .prompt{
+    font-size:clamp(28px,6vw,46px);font-weight:800;letter-spacing:-.02em;
+    text-align:center;line-height:1.3;word-break:break-word;
+  }
+  .prompt.en{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+  .prompt.zh{font-size:clamp(26px,5.5vw,40px)}
+  .subprompt{font-size:14px;color:var(--ink-3);margin-top:12px;text-align:center}
+
+  .speak{
+    width:92px;height:92px;border-radius:50%;border:none;cursor:pointer;
+    background:var(--accent-soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .15s,box-shadow .2s;margin:8px 0 4px;
+  }
+  .speak:hover{transform:scale(1.06);box-shadow:0 8px 22px rgba(217,119,69,.22)}
+  .speak:active{transform:scale(.96)}
+  .speak svg{width:42px;height:42px}
+  .speak.playing{animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,119,69,.35)}50%{box-shadow:0 0 0 16px rgba(217,119,69,0)}}
+
+  /* ---------- answer area ---------- */
+  .answer{width:100%;max-width:560px;margin-top:28px}
+  input.answer-input{
+    width:100%;padding:16px 18px;font-size:20px;text-align:center;
+    border:2px solid var(--line);border-radius:14px;background:var(--surface-2);
+    color:var(--ink);font-family:inherit;outline:none;transition:.18s;
+  }
+  input.answer-input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px var(--accent-soft)}
+  .btnrow{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .btn{
+    padding:11px 22px;border-radius:12px;border:1.5px solid var(--line);
+    background:var(--surface);color:var(--ink-2);font-weight:700;font-size:14px;
+    cursor:pointer;font-family:inherit;transition:.18s;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(217,119,69,.25)}
+  .btn.primary:hover{background:#c96737;color:#fff}
+  .btn.ghost{border-color:transparent;background:transparent}
+  .btn.sm{padding:8px 14px;font-size:13px}
+
+  /* ---------- flip card ---------- */
+  .flip-card{
+    width:100%;max-width:620px;min-height:240px;border-radius:18px;cursor:pointer;
+    background:var(--surface-2);border:1.5px solid var(--line);
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    padding:30px;transition:.2s;user-select:none;
+  }
+  .flip-card:hover{border-color:var(--accent)}
+  .flip-card .side-label{font-size:12px;color:var(--ink-3);letter-spacing:.14em;font-weight:700;margin-bottom:16px}
+  .flip-card .big{font-size:clamp(26px,5vw,38px);font-weight:800}
+  .flip-card .big.en{font-family:Georgia,serif;font-style:italic}
+  .flip-card .small{font-size:15px;color:var(--ink-2);margin-top:14px;line-height:1.6}
+  .grade-row{display:flex;gap:12px;justify-content:center;margin-top:16px}
+  .grade-row .btn.yes{color:var(--green);border-color:var(--green)}
+  .grade-row .btn.no{color:var(--red);border-color:var(--red)}
+
+  /* ---------- feedback ---------- */
+  .feedback{margin-top:18px;padding:14px 20px;border-radius:14px;font-size:15px;font-weight:600;text-align:center;line-height:1.6}
+  .feedback.ok{background:var(--green-soft);color:var(--green)}
+  .feedback.bad{background:var(--red-soft);color:var(--red)}
+  .feedback .ans{font-family:Georgia,serif;font-style:italic;font-size:20px;display:block;margin-top:6px}
+  .feedback .note{font-size:12px;font-weight:400;opacity:.8;display:block;margin-top:4px}
+
+  /* ---------- result screen ---------- */
+  .result{text-align:center;padding:20px 10px}
+  .result .bigscore{font-size:64px;font-weight:800;color:var(--accent);line-height:1}
+  .result .lbl{color:var(--ink-2);margin:10px 0 26px;font-size:15px}
+  .result-grid{display:flex;gap:14px;justify-content:center;margin-bottom:28px;flex-wrap:wrap}
+  .result-grid div{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px 26px;min-width:110px}
+  .result-grid b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+  .result-grid span{font-size:12px;color:var(--ink-3)}
+  .result-grid .good b{color:var(--green)}
+  .result-grid .bad b{color:var(--red)}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .toolbar .btn{background:transparent}
+  .toggle{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);cursor:pointer;padding:8px 12px;border-radius:10px}
+  .toggle:hover{background:var(--surface);border:1px solid var(--line)}
+  .toggle input{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
+  select.rate{padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-family:inherit;font-size:13px;cursor:pointer}
+
+  .wronglist{margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .wronglist h3{font-size:14px;margin-bottom:12px;color:var(--ink)}
+  .wronglist .items{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--red-soft);color:var(--red);padding:6px 12px;border-radius:99px;font-size:13px;font-family:Georgia,serif;font-style:italic;font-weight:600}
+
+  /* ---------- daily check-in ---------- */
+  .dash{width:100%}
+  .dash-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+  .dash-date{font-size:18px;font-weight:800}
+  .dash-date small{display:block;font-size:12px;color:var(--ink-3);font-weight:500;margin-top:4px}
+  .badge{padding:6px 14px;border-radius:99px;font-size:12px;font-weight:700;background:var(--green-soft);color:var(--green)}
+  .badge.pending{background:var(--accent-soft);color:var(--accent)}
+  .dash-stats{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+  .dash-stats div{flex:1;min-width:100px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:center}
+  .dash-stats b{display:block;font-size:26px;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.1}
+  .dash-stats span{font-size:12px;color:var(--ink-3)}
+  .dash-title{font-size:13px;font-weight:700;color:var(--ink-2);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .dash-title em{font-style:normal;font-size:12px;color:var(--ink-3);font-weight:500}
+  .word-preview{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px;max-height:110px;overflow:hidden}
+  .word-preview span{background:var(--accent-soft);color:#a85b2c;padding:5px 10px;border-radius:8px;font-size:12px;font-family:Georgia,serif;font-style:italic}
+  .quiz-pick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+  .quiz-pick button{padding:7px 13px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+  .quiz-pick button.on{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+  .start-btn{width:100%;padding:15px;border-radius:14px;border:none;background:var(--accent);color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 18px rgba(217,119,69,.25)}
+  .start-btn:hover{background:#c96737}
+  .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+  .heat i{aspect-ratio:1;border-radius:6px;background:#efece5;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--ink-3);font-style:normal}
+  .heat i.done{background:var(--accent);color:#fff;font-weight:700}
+  .heat i.today{outline:2px solid var(--accent);outline-offset:1px}
+  .heat-legend{display:flex;gap:12px;justify-content:center;font-size:11px;color:var(--ink-3);margin-top:10px}
+  .heat-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+  .done-mark{font-size:56px;text-align:center;margin-bottom:6px}
+  /* ---------- add words ---------- */
+  .add-sec{margin-bottom:22px}
+  .add-sec h3{font-size:15px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+  .drop{border:2px dashed var(--line);border-radius:16px;padding:28px 16px;text-align:center;cursor:pointer;background:var(--surface-2);transition:.2s}
+  .drop:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .drop .ico{font-size:36px;margin-bottom:8px}
+  .drop .t{font-size:14px;font-weight:700;color:var(--ink-2)}
+  .drop .s{font-size:12px;color:var(--ink-3);margin-top:6px;line-height:1.6}
+  .photo-prev{width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin-top:12px;border:1px solid var(--line)}
+  .ocr-status{text-align:center;font-size:13px;color:var(--accent);padding:14px;font-weight:600}
+  .ocr-err{background:var(--red-soft);color:var(--red);border-radius:12px;padding:12px 16px;font-size:13px;line-height:1.7;margin-top:10px}
+  .manual-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .manual-row input.answer-input{flex:1;min-width:140px;text-align:left;font-size:16px;padding:12px 14px;margin:0}
+  .manage-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}
+  .manage-row .w-en{font-family:Georgia,serif;font-style:italic;font-weight:700;min-width:120px}
+  .manage-row .w-zh{flex:1;color:var(--ink-2)}
+  .manage-row input{flex:1;min-width:80px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:14px}
+  .mini{padding:5px 10px;font-size:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;color:var(--ink-2);font-family:inherit}
+  .mini.del{color:var(--red);border-color:var(--red)}
+  .mini.save{color:var(--green);border-color:var(--green)}
+  .foot{text-align:center;color:var(--ink-3);font-size:12px;margin-top:30px;line-height:1.7}
+
+  /* ---------- study report ---------- */
+  .report-empty{text-align:center;color:var(--ink-3);padding:40px 10px;line-height:1.9;font-size:14px}
+  .report-empty .ico{font-size:44px;margin-bottom:10px}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding:10px 0 26px;position:relative;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .bars .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+  .bars .bar i{display:block;width:100%;max-width:26px;background:var(--accent);border-radius:5px 5px 0 0;min-height:2px;transition:height .3s}
+  .bars .bar span{position:absolute;bottom:-22px;font-size:10px;color:var(--ink-3);white-space:nowrap}
+  .bars .bar em{font-size:10px;color:var(--ink-2);font-style:normal;margin-bottom:3px}
+  .bars .grid{position:absolute;left:0;right:0;top:25%;height:1px;background:#f1eee7}
+  .bars .grid.g2{top:50%}.bars .grid.g3{top:75%}
+  .rep-note{font-size:12px;color:var(--ink-3);margin-top:14px;line-height:1.7}
+  .rep-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .rep-head h3{font-size:15px}
+  .logout{color:var(--red)!important;border-color:var(--red)!important}
+
+
+  @media(max-width:600px){
+    .wrap{padding:20px 14px 40px}
+    h1{font-size:24px}
+    .card{padding:30px 20px;min-height:300px}
+    .tab{padding:9px 14px;font-size:13px}
+    .statbar{gap:8px;flex-wrap:wrap}
+    .score,.count{font-size:12px}
+  }
+  @media print{ .tabs,.toolbar,.btnrow,.speak,.grade-row,.foot{display:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">IELTS VOCABULARY</div>
+    <h1>雅思词汇听写卡</h1>
+    <div class="sub">从 12 页手写笔记整理 · <span id="totalWords">0</span> 个单词 · 听音拼写 / 中英互译 / 翻卡自测</div>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-mode="dictation">🎧 听写模式</button>
+    <button class="tab" data-mode="zh2en">中 → 英</button>
+    <button class="tab" data-mode="en2zh">英 → 中</button>
+    <button class="tab" data-mode="flip">🃏 自测翻卡</button>
+    <button class="tab" data-mode="daily">📅 每日打卡</button>
+    <button class="tab" data-mode="report">📊 学习报告</button>
+    <button class="tab" data-mode="add">＋ 添加词汇</button>
+  </div>
+
+  <div class="statbar" id="statbar">
+    <div class="progress"><i id="bar"></i></div>
+    <div class="count" id="count">0 / 0</div>
+    <div class="score">✓ <b id="right">0</b></div>
+  </div>
+
+  <div class="card" id="card"></div>
+
+  <div class="toolbar">
+    <label class="toggle"><input type="checkbox" id="shuffle"> 随机顺序</label>
+    <label class="toggle"><input type="checkbox" id="autoplay" checked> 自动朗读</label>
+    <label class="toggle"><input type="checkbox" id="clearTail" checked> 尾音增强</label>
+    <label class="toggle" style="gap:6px">语速
+      <select class="rate" id="rate">
+        <option value="0.7">慢</option>
+        <option value="0.85" selected>中</option>
+        <option value="1">正常</option>
+        <option value="1.15">快</option>
+      </select>
+    </label>
+    <label class="toggle" style="gap:6px">音色
+      <select class="rate" id="voiceSelect" style="max-width:180px"><option value="">自动（推荐）</option></select>
+    </label>
+    <button class="btn sm" id="testVoice">🔊 试听</button>
+    <label class="toggle" style="gap:6px">每日词量
+      <select class="rate" id="dailyGoal">
+        <option value="10">10</option>
+        <option value="20" selected>20</option>
+        <option value="30">30</option>
+        <option value="50">50</option>
+      </select>
+    </label>
+    <button class="btn sm" id="restart">重新开始</button>
+    <button class="btn sm" id="reviewWrong">复习错词</button>
+  </div>
+
+  <div class="wronglist" id="wronglist" style="display:none">
+    <h3 id="wrongTitle">错题本</h3>
+    <div class="items" id="wrongItems"></div>
+  </div>
+
+  <div class="foot">空格键 = 翻转卡片 / 播放读音　·　Enter = 提交答案 / 下一题<br>所有数据保存在本机浏览器，不会上传</div>
+</div>
+
+<script src="words.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  const MODE_LABEL = {
+    dictation:"听音拼写", zh2en:"看中文，写英文", en2zh:"看英文，写中文", flip:"翻卡自测",
+    daily:"每日打卡", report:"学习报告", add:"添加词汇"
+  };
+  let dailyGoal = 20;   // 可由工具栏调整
+  let customWords = []; // 用户从照片/手动添加的词汇
+  let ocrLines = [];    // OCR 解析结果，可编辑
+  let ocrBusy = false;
+  let tesseract = null;
+
+  let mode = "dictation";
+  let dailyRunning = false;   // 是否正在完成今天的 20 词
+  let dailyDate = "";
+  let history = {};           // { "YYYY-MM-DD": {right, total, ts} }
+  let deck = [];
+  let idx = 0;
+  let right = 0;
+  let wrongWords = [];
+  let checked = false;
+  let flipped = false;
+  let shuffled = false;
+  let onlyWrong = false;
+  let finished = false;
+
+  const $ = s => document.querySelector(s);
+  const card = $("#card");
+
+  /* ---------- speech ---------- */
+  let voices = [];
+  let voiceURI = "";   // 用户选择的音色；空 = 自动
+  let voicePitch = 1.05;
+  let clearTail = true;  // 尾音增强：句尾补句点，让引擎完整发出末尾辅音
+
+  // 优先清晰明亮的嗓音；过滤掉搞怪音效音色
+  const PREFERRED = ["Samantha","Google US English","Microsoft Aria","Karen","Kathy","Moira",
+                     "Tessa","Zira","Female","Victoria","Flo","Sandy","Shelley","Eddy","Reed","Daniel"];
+  const AVOID = /David|Guy|Ryan|George|Mark|Male|男/i;
+  const NOVELTY = /Bad News|Good News|Bahh|Bells|Boing|Bubbles|Cellos|Jester|Junior|Organ|Ralph|Superstar|Trinoids|Whisper|Wobble|Zarvox|Rocko|Grandma|Grandpa/i;
+
+  function loadVoices(){
+    if (!window.speechSynthesis) return;
+    voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && !NOVELTY.test(v.name));
+    populateVoiceSelect();
+  }
+
+  function prettyVoiceName(v){
+    let n = v.name.replace(/\s*\([^)]*$/,"").replace(/\s*\(.*?\)\s*/g,"").replace(/\s*-\s*English.*$/i,"").replace(/[)）]+$/,"").trim();
+    const lang = v.lang.replace("_","-");
+    return n + " (" + lang + ")";
+  }
+
+  function populateVoiceSelect(){
+    const sel = $("#voiceSelect");
+    if (!sel) return;
+    const cur = voiceURI || autoVoice()?.voiceURI || "";
+    sel.innerHTML = '<option value="">自动（推荐）</option>' +
+      voices.map(v=>`<option value="${v.voiceURI}">${prettyVoiceName(v)}</option>`).join("");
+    sel.value = cur;
+  }
+
+  function autoVoice(){
+    if (!voices.length) return null;
+    // 按偏好列表挑第一个可用的女声/清晰音色
+    for (const name of PREFERRED){
+      const v = voices.find(x => x.name.toLowerCase().includes(name.toLowerCase()) && !AVOID.test(x.name));
+      if (v) return v;
+    }
+    const good = voices.find(v => !AVOID.test(v.name) && /female|woman|Samantha|Karen|Zira|Aria/i.test(v.name));
+    return good || voices.find(v=>!AVOID.test(v.name)) || voices[0];
+  }
+
+  function pickVoice(){
+    if (voiceURI){
+      const v = voices.find(x=>x.voiceURI===voiceURI);
+      if (v) return v;
+    }
+    return autoVoice();
+  }
+
+  // opts: { slow:true, gap:ms }  慢速重读用于听清尾部辅音
+  function speak(word, times, opts){
+    if (!window.speechSynthesis){ alert("当前浏览器不支持语音朗读，建议使用 Chrome 或 Safari。"); return; }
+    opts = opts || {};
+    window.speechSynthesis.cancel();
+    const btn = $(".speak");
+    if (btn) btn.classList.add("playing");
+    let n = times || 1, done = 0;
+    const gap = opts.gap || 350;
+    // 关键：单词后加句点，让引擎把末尾辅音完整收尾（否则常被吞掉）
+    const text = clearTail ? word + ". " : word;
+    const run = () => {
+      const u = new SpeechSynthesisUtterance(text);
+      const v = pickVoice(); if (v) u.voice = v;
+      u.lang = v ? v.lang : "en-US";
+      u.rate = opts.slow ? 0.6 : (parseFloat($("#rate").value) || 0.85);
+      u.pitch = voicePitch;
+      u.onend = () => { done++; if (done < n) setTimeout(run, gap); else if (btn) btn.classList.remove("playing"); };
+      u.onerror = () => { if (btn) btn.classList.remove("playing"); };
+      window.speechSynthesis.speak(u);
+    };
+    setTimeout(run, 120);
+  }
+
+  function speakSlow(word){
+    speak(word, 2, { slow:true, gap:700 });
+  }
+
+  if (window.speechSynthesis){
+    loadVoices();
+    speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  /* ---------- daily helpers ---------- */
+  function dateKey(d){
+    const x = d || new Date();
+    return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+  }
+  function shiftDate(key, days){
+    const [y,m,d] = key.split("-").map(Number);
+    const x = new Date(y, m-1, d);
+    x.setDate(x.getDate()+days);
+    return dateKey(x);
+  }
+  function hashStr(s){
+    let h = 2166136261;
+    for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h,16777619); }
+    return h >>> 0;
+  }
+  // 每天固定 20 词（由日期决定，同一天刷新不变）
+  function dailyWords(key){
+    const a = allWords().slice();
+    let s = hashStr(key);
+    for (let i=a.length-1;i>0;i--){
+      s = (Math.imul(s,1664525)+1013904223)>>>0;
+      const j = s % (i+1);
+      const t = a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a.slice(0, dailyGoal);
+  }
+  function streakDays(){
+    let n = 0, k = dateKey();
+    if (!history[k]) k = shiftDate(k,-1); // 今天还没打卡则从昨天算起
+    while (history[k]){ n++; k = shiftDate(k,-1); }
+    return n;
+  }
+  function totalDays(){ return Object.keys(history).length; }
+
+  /* ---------- word pool ---------- */
+  function allWords(){ return WORDS.concat(customWords); }
+
+  /* ---------- normalize answer ---------- */
+  function norm(s){
+    return (s||"").toLowerCase().trim()
+      .replace(/[，,。.!！？?；;：:]/g,"")
+      .replace(/\s+/g," ")
+      .replace(/^to\s+/,"");
+  }
+  function isCorrect(input, word){
+    const a = norm(input), b = norm(word);
+    if (!a) return false;
+    if (a === b) return true;
+    // 允许中文义项部分匹配
+    if (mode === "en2zh"){
+      const parts = word.split(/[；;，,、\/]/).map(norm).filter(x=>x.length>1);
+      return parts.some(p => a.includes(p) || p.includes(a));
+    }
+    return false;
+  }
+
+  /* ---------- deck ---------- */
+  function buildDeck(wrongOnly){
+    if (wrongOnly) deck = wrongWords.slice();
+    else if (mode === "daily") deck = dailyWords(dailyDate);   // 今日固定 20 词
+    else deck = allWords().slice();
+    onlyWrong = !!wrongOnly;
+    if (shuffled && mode !== "daily") deck.sort(() => Math.random() - 0.5);
+    idx = 0; right = 0; finished = false;
+    render();
+  }
+
+  function startDaily(){
+    dailyDate = dateKey();
+    dailyRunning = true;
+    buildDeck(false);
+  }
+
+  function current(){ return deck[idx]; }
+
+  /* ---------- render ---------- */
+  function render(){
+    checked = false; flipped = false;
+
+    if (mode === "add"){ renderAddPanel(); bindKeys(); return; }
+    if (mode === "report"){ renderReport(); bindKeys(); return; }
+    if (mode === "daily" && !dailyRunning){ renderDailyDashboard(); bindKeys(); return; }
+
+    $("#statbar").style.display = "flex";
+    $("#bar").style.width = deck.length ? (idx/deck.length*100)+"%" : "0%";
+    $("#count").textContent = deck.length ? Math.min(idx+1,deck.length)+" / "+deck.length : "0 / 0";
+    $("#right").textContent = right;
+
+    if (idx >= deck.length || deck.length === 0){ renderResult(); return; }
+
+    const w = current();
+    if (mode === "dictation" || mode === "daily") renderDictation(w);
+    else if (mode === "zh2en") renderInput(w, "zh2en");
+    else if (mode === "en2zh") renderInput(w, "en2zh");
+    else renderFlip(w);
+    bindKeys();
+  }
+
+  /* ---------- add words ---------- */
+  function renderAddPanel(){
+    $("#statbar").style.display = "none";
+    const rows = ocrLines.map((p,i)=>`
+      <div class="manage-row">
+        <input type="checkbox" class="ocr-check" data-i="${i}" ${p.selected?"checked":""} title="勾选保存">
+        <input class="ocr-en" data-i="${i}" value="${esc(p.en)}" placeholder="英文">
+        <input class="ocr-zh" data-i="${i}" value="${esc(p.zh)}" placeholder="中文">
+        <button class="mini del ocr-del" data-i="${i}">✕</button>
+      </div>`).join("");
+
+    const managed = customWords.map((w,i)=>`
+      <div class="manage-row" data-row="${i}">
+        <span class="w-en">${esc(w.en)}</span>
+        <span class="w-zh">${esc(w.zh)}</span>
+        <button class="mini edit-word" data-i="${i}">编辑</button>
+        <button class="mini del del-word" data-i="${i}">删除</button>
+      </div>`).join("");
+
+    card.innerHTML = `
+      <div class="add-sec">
+        <h3>📷 拍照识别单词 <span style="font-size:12px;color:var(--ink-3);font-weight:400">在手机上可直接调起相机</span></h3>
+        <label class="drop" for="photoInput">
+          <div class="ico">📸</div>
+          <div class="t">${ocrBusy?"正在识别图片…":"点击拍照 / 选择单词照片"}</div>
+          <div class="s">支持手写笔记 · 识别后可逐条修改 · 全部在浏览器内完成，不上传服务器</div>
+          <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" ${ocrBusy?"disabled":""}>
+        </label>
+        <div id="ocrPreview"></div>
+        <div id="ocrStatus" class="ocr-status" style="display:none"></div>
+        ${rows ? `<div style="margin-top:18px">
+          <h3>识别结果 <span style="font-size:12px;color:var(--ink-3);font-weight:400">共 ${ocrLines.length} 条 · 勾选后保存</span></h3>
+          <div>${rows}</div>
+          <div class="btnrow" style="justify-content:flex-start;margin-top:14px">
+            <button class="btn primary" id="saveOcr">保存选中的词</button>
+            <button class="btn" id="clearOcr">清空结果</button>
+          </div>
+        </div>` : ""}
+      </div>
+
+      <div class="add-sec">
+        <h3>✏️ 手动添加</h3>
+        <div class="manual-row">
+          <input class="answer-input" id="newEn" placeholder="英文单词，如 resilient">
+          <input class="answer-input" id="newZh" placeholder="中文释义">
+          <button class="btn primary" id="manualAdd">添加</button>
+        </div>
+      </div>
+
+      <div class="add-sec">
+        <h3>📚 我添加的词汇 <span style="font-size:12px;color:var(--ink-3);font-weight:400">${customWords.length} 个</span></h3>
+        ${managed || '<div style="color:var(--ink-3);font-size:13px;padding:16px 0">还没有自定义词汇。拍照识别或手动添加一个吧。</div>'}
+        ${customWords.length?'<div class="btnrow" style="justify-content:flex-start;margin-top:12px"><button class="btn sm" id="clearAllCustom">清空全部</button></div>':''}
+      </div>
+      <div class="rep-note">💡 拍照建议：光线充足、纸面平整、一张照片 10–20 个词。手写体识别难免有误差，请逐条核对。首次识别会从网络加载识别引擎（约几 MB）。</div>`;
+
+    $("#photoInput").onchange = handlePhoto;
+    if ($("#saveOcr")) $("#saveOcr").onclick = saveOcrSelection;
+    if ($("#clearOcr")) $("#clearOcr").onclick = () => { ocrLines=[]; renderAddPanel(); };
+    $("#manualAdd").onclick = manualAdd;
+    document.querySelectorAll(".ocr-check").forEach(el=>el.onchange=e=>{ ocrLines[+e.target.dataset.i].selected=e.target.checked; });
+    document.querySelectorAll(".ocr-en").forEach(el=>el.oninput=e=>{ ocrLines[+e.target.dataset.i].en=e.target.value; });
+    document.querySelectorAll(".ocr-zh").forEach(el=>el.oninput=e=>{ ocrLines[+e.target.dataset.i].zh=e.target.value; });
+    document.querySelectorAll(".ocr-del").forEach(el=>el.onclick=e=>{ ocrLines.splice(+e.currentTarget.dataset.i,1); renderAddPanel(); });
+    document.querySelectorAll(".del-word").forEach(el=>el.onclick=e=>{
+      if (!confirm("删除这个单词？")) return;
+      customWords.splice(+e.currentTarget.dataset.i,1); save(); renderAddPanel(); refreshTotal();
+    });
+    document.querySelectorAll(".edit-word").forEach(el=>el.onclick=e=>{
+      const i=+e.currentTarget.dataset.i;
+      const row=card.querySelector(`[data-row="${i}"]`);
+      row.innerHTML=`<input class="edit-en" value="${esc(customWords[i].en)}"><input class="edit-zh" value="${esc(customWords[i].zh)}">
+        <button class="mini save">保存</button><button class="mini cancel">取消</button>`;
+      row.querySelector(".save").onclick=()=>{
+        const en=row.querySelector(".edit-en").value.trim(), zh=row.querySelector(".edit-zh").value.trim();
+        if(en&&zh){ customWords[i]={en,zh,custom:true}; save(); renderAddPanel(); refreshTotal(); }
+      };
+      row.querySelector(".cancel").onclick=()=>renderAddPanel();
+    });
+    if ($("#clearAllCustom")) $("#clearAllCustom").onclick=()=>{
+      if(!confirm("确定清空全部自定义词汇？内置词库不受影响。")) return;
+      customWords=[]; save(); renderAddPanel(); refreshTotal();
+    };
+  }
+
+  function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function refreshTotal(){ $("#totalWords").textContent=allWords().length; }
+
+  function parseLine(line){
+    const s=String(line).replace(/^\d+\s*[\.、\)]\s*/,"").replace(/^[-•·*]\s*/,"").trim();
+    const han=/[\u4e00-\u9fa5]/;
+    let m=s.match(/^([A-Za-z][A-Za-z\-' ]*?)\s*[：:=＝]\s*(.+)$/);
+    if(m&&han.test(m[2])) return {en:m[1].trim(),zh:m[2].trim()};
+    m=s.match(/^([A-Za-z][A-Za-z\-' ]*?)\t+(.+)$/);
+    if(m&&han.test(m[2])) return {en:m[1].trim(),zh:m[2].trim()};
+    m=s.match(/^([A-Za-z][A-Za-z\-']*(?:\s+[A-Za-z\-']+)*)\s+(.+)$/);
+    if(m&&han.test(m[2])) return {en:m[1].trim(),zh:m[2].trim()};
+    return null;
+  }
+
+  function manualAdd(){
+    const en=$("#newEn").value.trim(), zh=$("#newZh").value.trim();
+    if(!en||!zh){ alert("请填写英文和中文"); return; }
+    if(customWords.some(w=>w.en.toLowerCase()===en.toLowerCase())){ alert("这个单词已存在"); return; }
+    customWords.push({en,zh,custom:true}); save(); renderAddPanel(); refreshTotal();
+  }
+
+  function saveOcrSelection(){
+    const chosen=ocrLines.filter(p=>p.selected&&p.en&&p.zh);
+    if(!chosen.length){ alert("请至少勾选一个词条"); return; }
+    let n=0;
+    chosen.forEach(p=>{
+      if(!customWords.some(w=>w.en.toLowerCase()===p.en.toLowerCase())){
+        customWords.push({en:p.en.trim(),zh:p.zh.trim(),custom:true}); n++;
+      }
+    });
+    save(); ocrLines=[]; renderAddPanel(); refreshTotal();
+    alert("已添加 "+n+" 个词");
+  }
+
+  async function loadTesseract(){
+    if(tesseract) return tesseract;
+    const status=$("#ocrStatus");
+    if(status){ status.style.display="block"; status.textContent="正在加载识别引擎（首次约需几秒）…"; }
+    tesseract = await new Promise((resolve,reject)=>{
+      const s=document.createElement("script");
+      s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+      s.onload=()=>resolve(window.Tesseract);
+      s.onerror=()=>reject(new Error("识别引擎加载失败，请检查网络"));
+      document.head.appendChild(s);
+    });
+    return tesseract;
+  }
+
+  async function handlePhoto(e){
+    const file=e.target.files&&e.target.files[0];
+    if(!file) return;
+    ocrBusy=true;
+    const status=$("#ocrStatus");
+    if(status){ status.style.display="block"; status.textContent="🔍 正在识别图片，请稍候…"; }
+    const prev=$("#ocrPreview");
+    if(prev) prev.innerHTML=`<img class="photo-prev" src="${URL.createObjectURL(file)}" alt="单词照片">`;
+    try{
+      const T=await loadTesseract();
+      if(status) status.textContent="🔍 识别中…（首次会下载语言包）";
+      const result=await T.recognize(file,"eng",{logger:m=>{
+        if(status&&m.status==="recognizing text") status.textContent="🔍 识别中… "+Math.round(m.progress*100)+"%";
+      }});
+      const text=(result.data.text||"").replace(/\r/g,"");
+      ocrLines=[];
+      text.split(/\n+/).forEach(line=>{
+        const p=parseLine(line);
+        if(p) ocrLines.push({en:p.en,zh:p.zh,selected:true});
+      });
+      ocrBusy=false;
+      if(!ocrLines.length){
+        if(status){ status.style.display="block"; status.textContent=""; }
+        card.insertAdjacentHTML("beforeend",'<div class="ocr-err">未能从图片中解析出「英文 + 中文」词条。中文手写体识别率较低，建议手动添加，或逐行粘贴识别文字。</div>');
+      } else renderAddPanel();
+    }catch(err){
+      ocrBusy=false;
+      if(status){ status.style.display="block"; status.textContent=""; }
+      card.insertAdjacentHTML("beforeend",`<div class="ocr-err">识别失败：${esc(err.message||err)}<br>可改用手动添加。</div>`);
+    }
+  }
+
+  /* ---------- study report ---------- */
+  function renderReport(){
+    $("#statbar").style.display = "none";
+    const keys = Object.keys(history).sort();
+    if (!keys.length){
+      card.innerHTML = `<div class="report-empty"><div class="ico">📈</div>还没有学习记录<br>完成一次「每日打卡」后，这里会显示你的学习报告</div>`;
+      return;
+    }
+
+    // 汇总
+    let totalQ = 0, totalR = 0;
+    keys.forEach(k => { totalQ += history[k].total; totalR += history[k].right; });
+    const acc = totalQ ? Math.round(totalR/totalQ*100) : 0;
+    const best = keys.reduce((m,k)=> history[k].right>history[m].right?k:m, keys[0]);
+
+    // 近 14 天正确率柱状图
+    const today = dateKey();
+    let bars = "";
+    for (let i=13;i>=0;i--){
+      const k = shiftDate(today,-i);
+      const rec = history[k];
+      const pct = rec ? Math.round(rec.right/rec.total*100) : 0;
+      const day = Number(k.slice(8));
+      bars += `<div class="bar" title="${k}：${rec?rec.right+'/'+rec.total:'未打卡'}">
+        ${rec?`<em>${pct}</em>`:''}
+        <i style="height:${pct}%;${rec?'':'background:#efece5'}"></i>
+        <span>${day}</span></div>`;
+    }
+
+    // 常错词统计（从错题本按出现次数）
+    const freq = {};
+    wrongWords.forEach(w => { freq[w.en] = (freq[w.en]||0)+1; });
+    const topWrong = Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,8);
+
+    card.innerHTML = `
+      <div class="rep-head">
+        <h3>📊 学习总览</h3>
+        <button class="btn sm" id="exportCsv">⬇ 导出打卡记录 CSV</button>
+      </div>
+      <div class="dash-stats">
+        <div><b>${keys.length}</b><span>累计打卡天数</span></div>
+        <div><b>${streakDays()}</b><span>连续打卡（天）</span></div>
+        <div><b>${totalQ}</b><span>累计练习词次</span></div>
+        <div><b>${acc}%</b><span>总正确率</span></div>
+      </div>
+
+      <div class="dash-title">近 14 天正确率 <em>柱高 = 当日正确率</em></div>
+      <div class="bars">
+        <div class="grid"></div><div class="grid g2"></div><div class="grid g3"></div>
+        ${bars}
+      </div>
+
+      <div class="dash-title" style="margin-top:30px">需要重点复习 <em>来自错题本，按出错次数排序</em></div>
+      <div class="word-preview" style="max-height:none">${topWrong.length
+        ? topWrong.map(w=>`<span title="错 ${freq[w]} 次">${w} ×${freq[w]}</span>`).join("")
+        : '<em style="font-size:13px;color:var(--ink-3)">暂无错题记录，继续保持！</em>'}</div>
+
+      <div class="rep-note">💡 最佳成绩：${best}（${history[best].right}/${history[best].total}）<br>数据保存在本机浏览器；点击右上角按钮可导出 CSV 备份或分享给老师。</div>`;
+
+    $("#exportCsv").onclick = exportCsv;
+  }
+
+  function exportCsv(){
+    const keys = Object.keys(history).sort();
+    if (!keys.length){ alert("还没有打卡记录可以导出"); return; }
+    const rows = [["日期","答对","总词数","正确率","打卡时间"]];
+    keys.forEach(k=>{
+      const r = history[k];
+      const t = r.ts ? new Date(r.ts).toLocaleString("zh-CN") : "";
+      rows.push([k, r.right, r.total, Math.round(r.right/r.total*100)+"%", t]);
+    });
+    const csv = "\uFEFF" + rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "雅思词汇打卡记录_" + dateKey() + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  }
+
+  /* ---------- daily dashboard ---------- */
+  function renderDailyDashboard(){
+    $("#statbar").style.display = "none";
+    const key = dateKey();
+    const todayRec = history[key];
+    const words = dailyWords(key);
+    const d = new Date();
+    const week = ["日","一","二","三","四","五","六"][d.getDay()];
+
+    // 近 28 天热力图：从 27 天前到今天
+    let heat = "";
+    for (let i=27;i>=0;i--){
+      const k = shiftDate(key,-i);
+      const done = !!history[k];
+      heat += `<i class="${done?"done ":""}${i===0?"today":""}" title="${k}${done?" · 已打卡 "+history[k].right+"/"+history[k].total:""}">${done?d.getDate():""}</i>`;
+    }
+
+    card.innerHTML = `
+      <div class="dash">
+        <div class="dash-head">
+          <div class="dash-date">${d.getMonth()+1}月${d.getDate()}日 · 星期${week}<small>每天 ${dailyGoal} 词，坚持就是胜利</small></div>
+          <div class="badge ${todayRec?"":"pending"}">${todayRec?"✓ 今日已打卡":"今日待打卡"}</div>
+        </div>
+
+        <div class="dash-stats">
+          <div><b>${streakDays()}</b><span>连续打卡（天）</span></div>
+          <div><b>${totalDays()}</b><span>累计打卡（天）</span></div>
+          <div><b>${todayRec?todayRec.right+"/"+todayRec.total:"—"}</b><span>今日成绩</span></div>
+        </div>
+
+        <div class="dash-title">今日 ${dailyGoal} 词 <em>听写练习 · 点开始后发音拼写</em></div>
+        <div class="word-preview">${words.map(w=>`<span>${w.en}</span>`).join("")}</div>
+
+        <button class="start-btn" id="startDaily">${todayRec?"再练一次今日 "+dailyGoal+" 词 →":"开始今日打卡 →"}</button>
+
+        <div class="dash-title" style="margin-top:26px">近 28 天 <em>橙色 = 已打卡</em></div>
+        <div class="heat">${heat}</div>
+        <div class="heat-legend"><span><i style="background:var(--accent)"></i>已打卡</span><span><i style="background:#efece5"></i>未打卡</span><span>边框 = 今天</span></div>
+      </div>`;
+    $("#startDaily").onclick = startDaily;
+  }
+
+  function cardHead(label){ return '<div class="hint">'+label+'</div>'; }
+
+  function renderDictation(w){
+    card.innerHTML = cardHead(MODE_LABEL.dictation) + `
+      <button class="speak" id="playBtn" title="播放读音" aria-label="播放读音">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+        </svg>
+      </button>
+      <div class="subprompt">听发音，拼出单词 · 点喇叭可重听</div>
+      <div class="answer">
+        <input class="answer-input" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="在这里拼写…">
+        <div class="btnrow">
+          <button class="btn primary" id="submit">提交 ✓</button>
+          <button class="btn" id="slowBtn" title="慢速读两遍，听清词尾">🐢 慢速重听</button>
+          <button class="btn ghost" id="skip">跳过 →</button>
+        </div>
+      </div>
+      <div id="fb"></div>`;
+    $("#playBtn").onclick = () => speak(w.en, 1);
+    $("#slowBtn").onclick = () => speakSlow(w.en);
+    if ($("#autoplay").checked) speak(w.en, 1);
+    $("#submit").onclick = check;
+    $("#skip").onclick = () => { wrongWords.push(w); next(); };
+    $("#ans").focus();
+  }
+
+  function renderInput(w, m){
+    const chinese = m === "zh2en";
+    card.innerHTML = cardHead(MODE_LABEL[m]) + `
+      <div class="prompt ${chinese?'zh':'en'}">${chinese ? w.zh : w.en}</div>
+      <div class="subprompt">${chinese ? "写出对应的英文单词" : "写出对应的中文意思"}</div>
+      <div class="answer">
+        <input class="answer-input" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="${chinese?'英文拼写…':'中文意思…'}">
+        <div class="btnrow">
+          <button class="btn primary" id="submit">提交 ✓</button>
+          ${chinese ? '<button class="btn sm" id="playBtn">🔊 听读音</button><button class="btn sm" id="slowBtn">🐢 慢速</button>' : ''}
+          <button class="btn ghost" id="skip">跳过 →</button>
+        </div>
+      </div>
+      <div id="fb"></div>`;
+    $("#submit").onclick = check;
+    if ($("#playBtn")) $("#playBtn").onclick = () => speak(w.en);
+    if ($("#slowBtn")) $("#slowBtn").onclick = () => speakSlow(w.en);
+    $("#skip").onclick = () => { wrongWords.push(w); next(); };
+    $("#ans").focus();
+  }
+
+  function renderFlip(w){
+    card.innerHTML = cardHead(MODE_LABEL.flip) + `
+      <div class="flip-card" id="flipCard">
+        <div>
+          <div class="side-label">点击卡片翻面</div>
+          <div class="big en" id="flipBig">${w.en}</div>
+          <div class="small" id="flipSmall">想一想中文意思…</div>
+        </div>
+      </div>
+      <div class="grade-row" id="gradeRow" style="display:none">
+        <button class="btn yes" id="know">✓ 认识</button>
+        <button class="btn no" id="dunno">✗ 不认识</button>
+      </div>`;
+    $("#flipCard").onclick = () => {
+      flipped = !flipped;
+      $("#flipBig").textContent = flipped ? w.zh : w.en;
+      $("#flipBig").className = "big " + (flipped ? "" : "en");
+      $("#flipSmall").textContent = flipped ? "再点一次回到英文" : "想一想中文意思…";
+      $("#gradeRow").style.display = flipped ? "flex" : "none";
+      if (!flipped) speak(w.en);
+    };
+    $("#know").onclick = () => { right++; next(); };
+    $("#dunno").onclick = () => { wrongWords.push(w); next(); };
+    if ($("#autoplay").checked) speak(w.en);
+  }
+
+  function check(){
+    if (checked) { next(); return; }
+    checked = true;
+    const w = current();
+    const val = $("#ans").value;
+    const ok = isCorrect(val, mode === "en2zh" ? w.zh : w.en);
+    if (ok) right++; else wrongWords.push(w);
+    $("#ans").disabled = true;
+    $("#submit").textContent = "下一题 →";
+    $("#fb").innerHTML = ok
+      ? `<div class="feedback ok">✓ 答对了！答对了 ${right} 题</div>`
+      : `<div class="feedback bad">✗ 拼写/答案有误<span class="ans">${w.en} — ${w.zh}</span>${w.note?'<span class="note">📌 '+w.note+'</span>':''}</div>`;
+    if (!ok && mode !== "en2zh") speakSlow(w.en);  // 答错时自动慢速读两遍，强化词尾
+  }
+
+  function next(){
+    idx++;
+    save();
+    render();
+  }
+
+  function renderResult(){
+    finished = true;
+    const total = deck.length;
+    const pct = total ? Math.round(right/total*100) : 0;
+
+    // 每日打卡完成：记录成绩
+    if (mode === "daily" && dailyRunning){
+      const wasDone = !!history[dailyDate];
+      if (!wasDone || right > history[dailyDate].right){
+        history[dailyDate] = { right, total, ts: Date.now() };
+        save();
+        showWrongList();
+      }
+      dailyRunning = false;
+      card.innerHTML = `
+        <div class="result">
+          <div class="done-mark">🎉</div>
+          <div class="bigscore">${right} / ${total}</div>
+          <div class="lbl">${wasDone?"今日再练完成，成绩已更新！":"今日打卡成功！连续打卡 "+streakDays()+" 天"}</div>
+          <div class="result-grid">
+            <div class="good"><b>${right}</b><span>答对</span></div>
+            <div class="bad"><b>${total-right}</b><span>需复习</span></div>
+            <div><b>${streakDays()}</b><span>连续天数</span></div>
+          </div>
+          <div class="btnrow">
+            <button class="btn primary" id="backDash">查看打卡日历 →</button>
+          </div>
+        </div>`;
+      $("#backDash").onclick = () => renderDailyDashboard();
+      showWrongList();
+      return;
+    }
+
+    card.innerHTML = `
+      <div class="result">
+        <div class="bigscore">${pct}%</div>
+        <div class="lbl">${pct>=90?"太棒了，全部掌握！":pct>=70?"不错，再巩固一下错题":"继续加油，多练几遍就好！"}</div>
+        <div class="result-grid">
+          <div><b>${total}</b><span>总题数</span></div>
+          <div class="good"><b>${right}</b><span>答对</span></div>
+          <div class="bad"><b>${total-right}</b><span>需复习</span></div>
+        </div>
+        <div class="btnrow">
+          <button class="btn primary" id="again">再来一轮</button>
+          ${wrongWords.length?'<button class="btn" id="redo">只练错题 ('+wrongWords.length+')</button>':''}
+        </div>
+      </div>`;
+    $("#again").onclick = () => buildDeck(false);
+    if ($("#redo")) $("#redo").onclick = () => buildDeck(true);
+    showWrongList();
+  }
+
+  function showWrongList(){
+    const box = $("#wronglist");
+    if (!wrongWords.length){ box.style.display = "none"; return; }
+    box.style.display = "block";
+    $("#wrongTitle").textContent = "错题本 · " + wrongWords.length + " 个（点「复习错词」专练）";
+    $("#wrongItems").innerHTML = wrongWords.map(w=>`<span class="chip" title="${w.zh}">${w.en}</span>`).join("");
+  }
+
+  /* ---------- keyboard ---------- */
+  function bindKeys(){
+    document.onkeydown = e => {
+      if (e.target.tagName === "SELECT") return;
+      if (e.key === "Enter"){
+        e.preventDefault();
+        if (finished) return;
+        if (mode === "flip"){ if (flipped) document.getElementById(flipped?"know":"flipCard").click(); }
+        else check();
+      } else if (e.code === "Space"){
+        e.preventDefault();
+        if (finished) return;
+        if (mode === "flip") $("#flipCard").click();
+        else if ($("#playBtn")) $("#playBtn").click();
+      }
+    };
+  }
+
+  /* ---------- storage ---------- */
+  function save(){
+    try{
+      localStorage.setItem("ielts_flash_wrong", JSON.stringify(wrongWords));
+      localStorage.setItem("ielts_flash_mode", mode);
+      localStorage.setItem("ielts_flash_history", JSON.stringify(history));
+      localStorage.setItem("ielts_flash_goal", String(dailyGoal));
+      localStorage.setItem("ielts_flash_voice", voiceURI);
+      localStorage.setItem("ielts_flash_tail", clearTail ? "1" : "0");
+      localStorage.setItem("ielts_flash_custom", JSON.stringify(customWords));
+    }catch(e){}
+  }
+  function load(){
+    try{
+      const w = JSON.parse(localStorage.getItem("ielts_flash_wrong")||"[]");
+      if (Array.isArray(w)) wrongWords = w;
+      const h = JSON.parse(localStorage.getItem("ielts_flash_history")||"{}");
+      if (h && typeof h === "object" && !Array.isArray(h)) history = h;
+      const m = localStorage.getItem("ielts_flash_mode");
+      if (m && MODE_LABEL[m]) mode = m;
+      const g = parseInt(localStorage.getItem("ielts_flash_goal"),10);
+      if ([10,20,30,50].includes(g)) dailyGoal = g;
+      const c = JSON.parse(localStorage.getItem("ielts_flash_custom")||"[]");
+      if (Array.isArray(c)) customWords = c;
+      voiceURI = localStorage.getItem("ielts_flash_voice") || "";
+      const tail = localStorage.getItem("ielts_flash_tail");
+      if (tail !== null) clearTail = tail === "1";
+    }catch(e){}
+  }
+
+  /* ---------- events ---------- */
+  $("#tabs").addEventListener("click", e => {
+    const t = e.target.closest(".tab"); if (!t) return;
+    mode = t.dataset.mode;
+    dailyRunning = false;
+    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on", x===t));
+    window.speechSynthesis && speechSynthesis.cancel();
+    buildDeck(false); save();
+  });
+  $("#shuffle").onchange = e => { shuffled = e.target.checked; buildDeck(false); };
+  $("#restart").onclick = () => { wrongWords = []; buildDeck(false); save(); };
+  $("#reviewWrong").onclick = () => {
+    if (!wrongWords.length){ alert("还没有错题，先练一轮吧！"); return; }
+    if (mode === "daily"){ // 错题复习不属于打卡，切回听写模式
+      mode = "dictation";
+      document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on", x.dataset.mode==="dictation"));
+    }
+    buildDeck(true);
+  };
+  $("#autoplay").onchange = () => save();
+  $("#clearTail").onchange = e => { clearTail = e.target.checked; save(); };
+  $("#rate").onchange = () => save();
+  $("#voiceSelect").onchange = e => { voiceURI = e.target.value; save(); };
+  $("#testVoice").onclick = () => {
+    const v = pickVoice();
+    const label = v ? v.name : "系统默认";
+    speak("The fragile donation was interrupted by a supervisor.", 1);
+    const sel = $("#voiceSelect");
+    sel.title = "当前音色：" + label;
+  };
+  $("#dailyGoal").onchange = e => {
+    dailyGoal = parseInt(e.target.value,10) || 20;
+    save();
+    if (mode === "daily" && !dailyRunning) renderDailyDashboard();
+  };
+
+  /* ---------- init ---------- */
+  load();
+  populateVoiceSelect();
+  dailyDate = dateKey();
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on", x.dataset.mode===mode));
+  $("#shuffle").checked = shuffled;
+  $("#clearTail").checked = clearTail;
+  $("#dailyGoal").value = String(dailyGoal);
+  document.getElementById("totalWords").textContent = allWords().length;
+  buildDeck(false);
+})();
+</script>
+</body>
+</html>
