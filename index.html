@@ -182,6 +182,9 @@
   .photo-prev{width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin-top:12px;border:1px solid var(--line)}
   .ocr-status{text-align:center;font-size:13px;color:var(--accent);padding:14px;font-weight:600}
   .ocr-err{background:var(--red-soft);color:var(--red);border-radius:12px;padding:12px 16px;font-size:13px;line-height:1.7;margin-top:10px}
+  .paste-area{width:100%;min-height:90px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;
+              background:var(--surface-2);color:var(--ink);font-family:inherit;font-size:14px;line-height:1.6;resize:vertical;outline:none}
+  .paste-area:focus{border-color:var(--accent)}
   .manual-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
   .manual-row input.answer-input{flex:1;min-width:140px;text-align:left;font-size:16px;padding:12px 14px;margin:0}
   .manage-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}
@@ -294,6 +297,7 @@
   let dailyGoal = 20;   // 可由工具栏调整
   let customWords = []; // 用户从照片/手动添加的词汇
   let ocrLines = [];    // OCR 解析结果，可编辑
+  let rawOcrText = "";  // 原始识别文字，可编辑后重新解析
   let ocrBusy = false;
   let tesseract = null;
 
@@ -519,27 +523,44 @@
 
     card.innerHTML = `
       <div class="add-sec">
-        <h3>📷 拍照识别单词 <span style="font-size:12px;color:var(--ink-3);font-weight:400">在手机上可直接调起相机</span></h3>
+        <h3>🖼️ 从相册选已有图片 <span style="font-size:12px;color:var(--ink-3);font-weight:400">识别英文，中文照图填</span></h3>
         <label class="drop" for="photoInput">
-          <div class="ico">📸</div>
-          <div class="t">${ocrBusy?"正在识别图片…":"点击拍照 / 选择单词照片"}</div>
-          <div class="s">支持手写笔记 · 识别后可逐条修改 · 全部在浏览器内完成，不上传服务器</div>
-          <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" ${ocrBusy?"disabled":""}>
+          <div class="ico">🖼️</div>
+          <div class="t">${ocrBusy?"正在识别图片…":"点击选择相册里的单词照片"}</div>
+          <div class="s">从相册挑已有的笔记照片 · 自动识别英文单词 · 中文对照图片在下方填<br>全部在浏览器内完成，图片不上传服务器</div>
+          <input type="file" id="photoInput" accept="image/*" style="display:none" ${ocrBusy?"disabled":""}>
         </label>
         <div id="ocrPreview"></div>
         <div id="ocrStatus" class="ocr-status" style="display:none"></div>
-        ${rows ? `<div style="margin-top:18px">
-          <h3>识别结果 <span style="font-size:12px;color:var(--ink-3);font-weight:400">共 ${ocrLines.length} 条 · 勾选后保存</span></h3>
-          <div>${rows}</div>
-          <div class="btnrow" style="justify-content:flex-start;margin-top:14px">
-            <button class="btn primary" id="saveOcr">保存选中的词</button>
-            <button class="btn" id="clearOcr">清空结果</button>
-          </div>
-        </div>` : ""}
+        <div class="rep-note" style="margin-top:12px">💡 手写英文识别率一般，识别出的单词<b>请务必核对</b>；中文手写识别率很低，需要你照着图片填。</div>
       </div>
 
       <div class="add-sec">
-        <h3>✏️ 手动添加</h3>
+        <h3>📋 或者：粘贴文字批量导入 <span style="font-size:12px;color:var(--ink-3);font-weight:400">更准更快</span></h3>
+        <textarea id="pasteText" class="paste-area" placeholder="把单词表文字粘贴到这里，每行一个词。支持：&#10;resilient 有韧性的&#10;handicap：缺陷&#10;fragile  易碎的"></textarea>
+        <div class="btnrow" style="justify-content:flex-start;margin-top:10px">
+          <button class="btn primary" id="parsePaste">解析成词条</button>
+        </div>
+        <div class="rep-note" style="margin-top:10px">如果你手机上有其它识图工具（如微信扫一扫、白描），先用它们识别文字再粘到这里，准确率更高。</div>
+      </div>
+
+      ${ocrLines.length ? `<div class="add-sec" id="ocrResultSec">
+        <h3>识别结果 <span style="font-size:12px;color:var(--ink-3);font-weight:400">共 ${ocrLines.length} 条 · 补全中文后勾选保存</span></h3>
+        <details style="margin-bottom:12px">
+          <summary style="cursor:pointer;font-size:13px;color:var(--accent);font-weight:600">查看/修改原始识别文字</summary>
+          <textarea id="rawText" class="paste-area" style="margin-top:8px">${esc(rawOcrText)}</textarea>
+          <div class="btnrow" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" id="reparse">按修改后的文字重新解析</button></div>
+        </details>
+        <div>${rows}</div>
+        <div class="btnrow" style="justify-content:flex-start;margin-top:14px">
+          <button class="btn primary" id="saveOcr">保存选中的词</button>
+          <button class="btn" id="clearOcr">清空结果</button>
+        </div>
+        <div class="rep-note" style="margin-top:10px">⚠️ 中文为空的词不会被保存。请把每个词的中文补上。</div>
+      </div>` : ""}
+
+      <div class="add-sec">
+        <h3>✏️ 手动添加单个词</h3>
         <div class="manual-row">
           <input class="answer-input" id="newEn" placeholder="英文单词，如 resilient">
           <input class="answer-input" id="newZh" placeholder="中文释义">
@@ -549,14 +570,21 @@
 
       <div class="add-sec">
         <h3>📚 我添加的词汇 <span style="font-size:12px;color:var(--ink-3);font-weight:400">${customWords.length} 个</span></h3>
-        ${managed || '<div style="color:var(--ink-3);font-size:13px;padding:16px 0">还没有自定义词汇。拍照识别或手动添加一个吧。</div>'}
+        ${managed || '<div style="color:var(--ink-3);font-size:13px;padding:16px 0">还没有自定义词汇。选图片识别、粘贴文字或手动添加一个吧。</div>'}
         ${customWords.length?'<div class="btnrow" style="justify-content:flex-start;margin-top:12px"><button class="btn sm" id="clearAllCustom">清空全部</button></div>':''}
-      </div>
-      <div class="rep-note">💡 拍照建议：光线充足、纸面平整、一张照片 10–20 个词。手写体识别难免有误差，请逐条核对。首次识别会从网络加载识别引擎（约几 MB）。</div>`;
+      </div>`;
 
     $("#photoInput").onchange = handlePhoto;
     if ($("#saveOcr")) $("#saveOcr").onclick = saveOcrSelection;
-    if ($("#clearOcr")) $("#clearOcr").onclick = () => { ocrLines=[]; renderAddPanel(); };
+    if ($("#clearOcr")) $("#clearOcr").onclick = () => { ocrLines=[]; rawOcrText=""; renderAddPanel(); };
+    if ($("#parsePaste")) $("#parsePaste").onclick = () => {
+      rawOcrText = $("#pasteText").value;
+      parseTextToLines(rawOcrText);
+    };
+    if ($("#reparse")) $("#reparse").onclick = () => {
+      rawOcrText = $("#rawText").value;
+      parseTextToLines(rawOcrText);
+    };
     $("#manualAdd").onclick = manualAdd;
     document.querySelectorAll(".ocr-check").forEach(el=>el.onchange=e=>{ ocrLines[+e.target.dataset.i].selected=e.target.checked; });
     document.querySelectorAll(".ocr-en").forEach(el=>el.oninput=e=>{ ocrLines[+e.target.dataset.i].en=e.target.value; });
@@ -588,14 +616,41 @@
 
   function parseLine(line){
     const s=String(line).replace(/^\d+\s*[\.、\)]\s*/,"").replace(/^[-•·*]\s*/,"").trim();
+    if(!s) return null;
     const han=/[\u4e00-\u9fa5]/;
+
+    // 1) 英文 + 分隔符 + 中文
     let m=s.match(/^([A-Za-z][A-Za-z\-' ]*?)\s*[：:=＝]\s*(.+)$/);
-    if(m&&han.test(m[2])) return {en:m[1].trim(),zh:m[2].trim()};
+    if(m&&m[1].trim()&&han.test(m[2])) return {en:m[1].trim(),zh:m[2].trim()};
+    // 2) 英文 + 制表符 + 中文
     m=s.match(/^([A-Za-z][A-Za-z\-' ]*?)\t+(.+)$/);
     if(m&&han.test(m[2])) return {en:m[1].trim(),zh:m[2].trim()};
+    // 3) 英文 + 空格 + 中文
     m=s.match(/^([A-Za-z][A-Za-z\-']*(?:\s+[A-Za-z\-']+)*)\s+(.+)$/);
     if(m&&han.test(m[2])) return {en:m[1].trim(),zh:m[2].trim()};
+
+    // 4) 只有英文（OCR 常见）：提取英文单词，中文留空由用户填
+    //    过滤掉太短的碎片和常见 OCR 噪声
+    const en=s.match(/[A-Za-z][A-Za-z\-']{2,}/g);
+    if(en&&en.length){
+      const word=en.filter(w=>w.length>=3).slice(0,3).join(" ");
+      if(word.length>=3) return {en:word,zh:""};
+    }
     return null;
+  }
+
+  function parseTextToLines(text){
+    ocrLines=[];
+    String(text||"").split(/[\r\n]+/).forEach(line=>{
+      const p=parseLine(line);
+      if(p) ocrLines.push({en:p.en,zh:p.zh,selected:true});
+    });
+    if(ocrLines.length){
+      renderAddPanel();
+      setTimeout(()=>{ const el=$("#ocrResultSec"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); },50);
+    } else {
+      alert("没解析出单词。请检查粘贴的文字，每行放一个单词。");
+    }
   }
 
   function manualAdd(){
@@ -606,8 +661,14 @@
   }
 
   function saveOcrSelection(){
-    const chosen=ocrLines.filter(p=>p.selected&&p.en&&p.zh);
-    if(!chosen.length){ alert("请至少勾选一个词条"); return; }
+    const selected=ocrLines.filter(p=>p.selected&&p.en);
+    if(!selected.length){ alert("请至少勾选一个词条"); return; }
+    const missing=selected.filter(p=>!p.zh.trim()).length;
+    if(missing){
+      if(!confirm("有 "+missing+" 个词还没填中文，这些词不会被保存。\n\n点「确定」继续保存其它词，点「取消」回去补全。")) return;
+    }
+    const chosen=selected.filter(p=>p.zh.trim());
+    if(!chosen.length){ alert("没有可保存的词，请先补全中文"); return; }
     let n=0;
     chosen.forEach(p=>{
       if(!customWords.some(w=>w.en.toLowerCase()===p.en.toLowerCase())){
@@ -646,17 +707,20 @@
       const result=await T.recognize(file,"eng",{logger:m=>{
         if(status&&m.status==="recognizing text") status.textContent="🔍 识别中… "+Math.round(m.progress*100)+"%";
       }});
-      const text=(result.data.text||"").replace(/\r/g,"");
+      rawOcrText=(result.data.text||"").replace(/\r/g,"");
       ocrLines=[];
-      text.split(/\n+/).forEach(line=>{
+      rawOcrText.split(/\n+/).forEach(line=>{
         const p=parseLine(line);
         if(p) ocrLines.push({en:p.en,zh:p.zh,selected:true});
       });
       ocrBusy=false;
-      if(!ocrLines.length){
-        if(status){ status.style.display="block"; status.textContent=""; }
-        card.insertAdjacentHTML("beforeend",'<div class="ocr-err">未能从图片中解析出「英文 + 中文」词条。中文手写体识别率较低，建议手动添加，或逐行粘贴识别文字。</div>');
-      } else renderAddPanel();
+      if(status){ status.style.display="none"; }
+      if(ocrLines.length){
+        renderAddPanel();
+        setTimeout(()=>{ const el=$("#ocrResultSec"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); },50);
+      } else {
+        card.insertAdjacentHTML("beforeend",'<div class="ocr-err">没能从图片中识别出英文单词。可以展开下方的「查看/修改原始识别文字」手动整理，或改用「粘贴文字导入」。</div>');
+      }
     }catch(err){
       ocrBusy=false;
       if(status){ status.style.display="block"; status.textContent=""; }
